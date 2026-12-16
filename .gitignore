@@ -1,0 +1,59 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+venv/
+.venv/
+env/
+
+# Machine learning models and datasets
+models/
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+datasets/
+data/private/
+
+# Node.js
+node_modules/
+dist/
+build/
+.vite/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE and editor
+.vscode/
+.idea/
+*.swp
+
+# Coverage
+.coverage
+htmlcov/
+coverage/
+
+# Temporary files
+tmp/
+temp/
