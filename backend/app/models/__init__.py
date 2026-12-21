@@ -2,14 +2,21 @@
 """
 ORIGIN database models package.
 
-Contains database entities for historical research,
-archaeological evidence, and digital reconstruction.
+Central registry for all SQLAlchemy database models.
 """
 
+from app.models.user import User
+from app.models.historical_site import HistoricalSite
+from app.models.artifact import Artifact
+from app.models.research_document import ResearchDocument
+from app.models.reconstruction import Reconstruction
+from app.models.evidence_analysis import EvidenceAnalysis
+
 __all__ = [
-    "user",
-    "historical_site",
-    "artifact",
-    "research_document",
-    "reconstruction",
+    "User",
+    "HistoricalSite",
+    "Artifact",
+    "ResearchDocument",
+    "Reconstruction",
+    "EvidenceAnalysis",
 ]
