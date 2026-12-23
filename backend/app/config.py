@@ -17,6 +17,9 @@ class Settings(BaseSettings):
         min_length=32,
     )
 
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
+
     DATABASE_URL: str = "sqlite:///./origin.db"
 
     CORS_ORIGINS: list[str] = [
