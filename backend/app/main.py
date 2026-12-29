@@ -1,69 +1,56 @@
 
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.config import settings
-from app.database import Base, engine
 from app import models
+from app.api.v1.router import api_router
+from app.core.config import settings
+from app.database import Base, engine
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Manage application startup and shutdown."""
-    Base.metadata.create_all(bind=engine)
-    yield
-    engine.dispose()
+# Initialize database tables
+Base.metadata.create_all(bind=engine)
 
 
+# Initialize FastAPI application
 app = FastAPI(
-    title=settings.APP_NAME,
-    version=settings.APP_VERSION,
-    description=(
-        "AI-powered digital archaeology platform for historical "
-        "research, evidence analysis, and digital reconstruction."
-    ),
-    debug=settings.DEBUG,
-    lifespan=lifespan,
+    title=settings.PROJECT_NAME,
+    version="1.0.0",
+    description="ORIGIN AI - Digital Archaeology Research Platform",
 )
 
+
+# Register API routes
+app.include_router(
+    api_router,
+    prefix="/api/v1",
+)
+
+
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origins=["*"],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
-@app.get("/", tags=["System"])
+# Root endpoint
+@app.get("/")
 def root():
-    """Return API welcome information."""
     return {
-        "name": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "message": "Welcome to ORIGIN API",
-        "status": "operational",
-        "docs": "/docs",
+        "message": "Welcome to ORIGIN AI",
+        "status": "running",
+        "version": "1.0.0",
     }
 
 
-@app.get("/health", tags=["System"])
+# Health check endpoint
+@app.get("/health")
 def health_check():
-    """Check API availability."""
     return {
         "status": "healthy",
-        "application": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-    }
-
-
-@app.get("/api/status", tags=["System"])
-def api_status():
-    """Return basic API status."""
-    return {
-        "api": "ORIGIN",
-        "status": "running",
-        "environment": settings.ENVIRONMENT,
+        "service": "ORIGIN AI Backend",
     }
