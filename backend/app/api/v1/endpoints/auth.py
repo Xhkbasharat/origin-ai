@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 from typing import Annotated
 
@@ -8,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.dependencies import CurrentUser
 from app.core.security import (
     create_access_token,
     hash_password,
@@ -109,3 +109,15 @@ def login_user(
         expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         user=user,
     )
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+)
+def get_my_account(
+    current_user: CurrentUser,
+) -> User:
+    """Return the currently authenticated researcher."""
+
+    return current_user
