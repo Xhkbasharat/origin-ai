@@ -1,78 +1,94 @@
 
-from datetime import datetime, timezone
+from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.database import Base
+from pydantic import BaseModel, ConfigDict, Field
 
 
-class Artifact(Base):
-    """Represents an archaeological artifact."""
+class ArtifactBase(BaseModel):
+    """Common archaeological artifact fields."""
 
-    __tablename__ = "artifacts"
-
-    id: Mapped[int] = mapped_column(
-        Integer,
-        primary_key=True,
-        index=True,
+    name: str = Field(
+        min_length=2,
+        max_length=255,
     )
 
-    name: Mapped[str] = mapped_column(
-        String(255),
-        nullable=False,
-        index=True,
+    artifact_type: str = Field(
+        min_length=2,
+        max_length=100,
     )
 
-    artifact_type: Mapped[str] = mapped_column(
-        String(100),
-        nullable=False,
-        index=True,
+    description: str | None = None
+
+    material: str | None = Field(
+        default=None,
+        max_length=150,
     )
 
-    description: Mapped[str | None] = mapped_column(
-        Text,
-        nullable=True,
+    estimated_age: str | None = Field(
+        default=None,
+        max_length=150,
     )
 
-    material: Mapped[str | None] = mapped_column(
-        String(150),
-        nullable=True,
+    image_url: str | None = Field(
+        default=None,
+        max_length=1000,
     )
 
-    estimated_age: Mapped[str | None] = mapped_column(
-        String(150),
-        nullable=True,
+
+class ArtifactCreate(ArtifactBase):
+    """Schema for creating an archaeological artifact."""
+
+    historical_site_id: int = Field(
+        gt=0,
     )
 
-    image_url: Mapped[str | None] = mapped_column(
-        String(1000),
-        nullable=True,
+
+class ArtifactUpdate(BaseModel):
+    """Schema for updating an archaeological artifact."""
+
+    name: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=255,
     )
 
-    historical_site_id: Mapped[int] = mapped_column(
-        ForeignKey("historical_sites.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
+    artifact_type: str | None = Field(
+        default=None,
+        min_length=2,
+        max_length=100,
     )
 
-    created_by: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
+    description: str | None = None
+
+    material: str | None = Field(
+        default=None,
+        max_length=150,
     )
 
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        nullable=False,
+    estimated_age: str | None = Field(
+        default=None,
+        max_length=150,
     )
 
-    historical_site = relationship("HistoricalSite")
-    creator = relationship("User")
+    image_url: str | None = Field(
+        default=None,
+        max_length=1000,
+    )
 
-    def __repr__(self) -> str:
-        return (
-            f"<Artifact(id={self.id}, "
-            f"name='{self.name}')>"
-        )
+    historical_site_id: int | None = Field(
+        default=None,
+        gt=0,
+    )
+
+
+class ArtifactResponse(ArtifactBase):
+    """Artifact response returned by the API."""
+
+    id: int
+    historical_site_id: int
+    created_by: int
+    created_at: datetime
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
